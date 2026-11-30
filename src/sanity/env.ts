@@ -1,20 +1,15 @@
+// Public project values. Env vars override these when Vercel (or .env.local) sets them.
+const publicProjectId = "ptfbqr0r"
+const publicDataset = "production"
+
 export const apiVersion =
-  process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2026-11-30'
+  process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-11-30"
 
-export const dataset = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_DATASET,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_DATASET'
-)
+export const dataset = valueOr(process.env.NEXT_PUBLIC_SANITY_DATASET, publicDataset)
 
-export const projectId = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_PROJECT_ID'
-)
+export const projectId = valueOr(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID, publicProjectId)
 
-function assertValue<T>(v: T | undefined, errorMessage: string): T {
-  if (v === undefined) {
-    throw new Error(errorMessage)
-  }
-
-  return v
+function valueOr(value: string | undefined, fallback: string) {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : fallback
 }
