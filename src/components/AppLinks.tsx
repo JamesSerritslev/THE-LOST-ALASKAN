@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { siteConfig } from "@/lib/site";
 import styles from "./AppLinks.module.css";
 
 type Store = "ios" | "android" | "unknown";
@@ -15,7 +14,15 @@ function detectStore(): Store {
   return "unknown";
 }
 
-export function AppLinks() {
+export function AppLinks({
+  heading,
+  appStoreUrl,
+  playStoreUrl,
+}: {
+  heading: string;
+  appStoreUrl: string;
+  playStoreUrl: string;
+}) {
   const [store, setStore] = useState<Store>("unknown");
 
   useEffect(() => {
@@ -27,12 +34,12 @@ export function AppLinks() {
 
   return (
     <div className={styles.block}>
-      <p className={styles.heading}>Download our app!</p>
+      <p className={styles.heading}>{heading}</p>
       <div className={styles.actions}>
         {showApple ? (
           <a
             className="btn btn-primary"
-            href={siteConfig.appStoreUrl}
+            href={appStoreUrl}
             rel="noopener noreferrer"
           >
             {store === "ios" ? "Download the app" : "Download on the App Store"}
@@ -41,7 +48,7 @@ export function AppLinks() {
         {showGoogle ? (
           <a
             className={store === "android" ? "btn btn-primary" : "btn btn-secondary"}
-            href={siteConfig.playStoreUrl}
+            href={playStoreUrl}
             rel="noopener noreferrer"
           >
             {store === "android" ? "Download the app" : "Get it on Google Play"}

@@ -2,9 +2,28 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { siteConfig } from "@/lib/site";
 
-export default function ParallaxHero() {
+type ParallaxHeroProps = {
+  tagline: string;
+  businessHours: string;
+  vibeHours: string;
+  line1: string;
+  line2: string;
+  menuLabel: string;
+  orderLabel: string;
+  orderUrl: string;
+};
+
+export default function ParallaxHero({
+  tagline,
+  businessHours,
+  vibeHours,
+  line1,
+  line2,
+  menuLabel,
+  orderLabel,
+  orderUrl,
+}: ParallaxHeroProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -37,32 +56,30 @@ export default function ParallaxHero() {
       </div>
 
       <div className="hero-copy relative z-10 mx-auto mt-3 w-full max-w-5xl shrink-0 rounded-xl bg-[#f6f0e8]/95 px-4 py-3 text-center text-[var(--color-ink)] shadow-[0_12px_32px_rgba(23,16,12,0.28)] sm:mt-3.5 sm:rounded-2xl sm:px-6 sm:py-3.5">
-        <h1 className="text-sm font-normal sm:text-lg">{siteConfig.tagline}</h1>
+        <h1 className="text-sm font-normal sm:text-lg">{tagline}</h1>
         <p className="mt-1 text-xs font-semibold tracking-wide text-[var(--color-ink)] sm:mt-1.5 sm:text-base">
-          Business 6AM – 5PM
+          {businessHours}
           <span className="mx-1.5 text-[var(--color-ink-muted)]" aria-hidden="true">
             ·
           </span>
-          Vibes 7AM – 5PM
+          {vibeHours}
         </p>
         <p className="mt-1 text-xs text-[var(--color-ink-muted)] sm:text-sm">
-          Damn good coffee, matcha, and chai.
-          <span className="mt-0.5 block text-center">
-            Walk up, drive through, or order online!
-          </span>
+          {line1}
+          <span className="mt-0.5 block text-center">{line2}</span>
         </p>
         <div className="mt-2.5 flex w-full flex-col items-stretch gap-2 sm:mt-3 sm:flex-row sm:items-center sm:justify-center">
           <Link
             href="/product"
             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--color-caramel)] px-5 py-2 text-sm font-semibold text-[#fffaf4] transition-colors hover:bg-[var(--color-accent-hover)] hover:text-[#fffaf4] sm:min-h-11 sm:px-6 sm:text-base"
           >
-            See the menu
+            {menuLabel}
           </Link>
           <a
-            href={siteConfig.orderUrl}
+            href={orderUrl}
             className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--color-ink)]/25 bg-white px-5 py-2 text-sm font-semibold text-[var(--color-ink)] sm:min-h-11 sm:px-6 sm:text-base"
           >
-            Order online
+            {orderLabel}
           </a>
         </div>
       </div>

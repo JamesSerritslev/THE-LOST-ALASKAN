@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
+import { stegaClean } from "next-sanity";
 import { AppLinks } from "@/components/AppLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { MenuBoard } from "@/components/MenuBoard";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
 import { buildPageGraph, toJsonLd } from "@/lib/schema";
-import { buildMetadata, siteConfig } from "@/lib/site";
+import { buildMetadata } from "@/lib/site";
+import { getMenuPage, getSiteChrome, toBusiness } from "@/sanity/lib/load";
 import styles from "../content.module.css";
 
-const description =
-  "It started in Alaska—where coffee isn’t cute, it’s necessary. For early mornings, long days, cold rain, open doors, and neighbors who don’t knock.";
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getMenuPage();
+  return buildMetadata({
+    title: stegaClean(content.seoTitle),
+    description: stegaClean(content.seoDescription),
+    path: "/product",
+  });
+}
 
-// Title target ≤ 60 chars (with "| BrandName" template); description 120–160 chars.
-export const metadata: Metadata = buildMetadata({
-  title: "Menu",
-  description,
-  path: "/product",
-});
-
-export default function ProductPage() {
+export default async function ProductPage() {
+  const [content, chrome] = await Promise.all([getMenuPage(), getSiteChrome()]);
   const jsonLd = toJsonLd(
     buildPageGraph({
       type: "CollectionPage",
       path: "/product",
-      name: `Menu | ${siteConfig.name}`,
-      description,
+      name: `${stegaClean(content.seoTitle)} | ${stegaClean(chrome.name)}`,
+      description: stegaClean(content.seoDescription),
+      business: toBusiness(chrome),
       breadcrumbs: [
-        { name: "Home", path: "/" },
-        { name: "Menu", path: "/product" },
+        { name: stegaClean(chrome.nav[0]?.label ?? "Home"), path: "/" },
+        { name: stegaClean(content.seoTitle), path: "/product" },
       ],
     }),
   );
@@ -36,14 +39,14 @@ export default function ProductPage() {
       <JsonLd data={jsonLd} />
       <header className={styles.pageHero}>
         <div className="container">
-          <p className="section-label">Menu</p>
-          <h1>Lorem ipsum</h1>
-          <p className="lead">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua.
-          </p>
-          <AppLinks />
-          <MenuBoard />
+          <h1>{content.heading}</h1>
+          <p className="lead">{content.lead}</p>
+          <AppLinks
+            heading={content.appHeading}
+            appStoreUrl={chrome.appStoreUrl}
+            playStoreUrl={chrome.playStoreUrl}
+          />
+          <MenuBoard src={content.menuImage.src} alt={content.menuImage.alt} edit={content.menuImage.edit} />
         </div>
       </header>
 
@@ -51,21 +54,18 @@ export default function ProductPage() {
         <div className={`container ${styles.split}`}>
           <div className="prose-block">
             <h2 id="product-overview-heading" className="display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.2rem)", margin: "0 0 1rem" }}>
-              Lorem ipsum dolor sit amet
+              {content.storyHeading}
             </h2>
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua.
-            </p>
-            <p>
-              Ut enim ad minim veniam, quis nostrud exercitation ullamco
-              laboris nisi ut aliquip ex ea commodo consequat.
-            </p>
+            {content.storyParagraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
           <PlaceholderImage
             id={5}
-            src="/images/drive-download-20261014T165720Z-1-001/Deadman_s%20Reach%2012oz_coffee%20ice%20cubes.jpg"
-            alt="Milk poured over coffee ice cubes beside a bag of Deadman's Reach"
+            src={content.storyImage.src}
+            alt={content.storyImage.alt}
+            objectPosition={content.storyImage.objectPosition}
+            edit={content.storyImage.edit}
             width={900}
             height={720}
             priority
@@ -76,21 +76,20 @@ export default function ProductPage() {
       <section className="section" aria-labelledby="product-gallery-heading" style={{ paddingTop: 0 }}>
         <div className="container">
           <h2 id="product-gallery-heading" className="display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.2rem)", margin: "0 0 1rem" }}>
-            Lorem ipsum
+            {content.galleryHeading}
           </h2>
           <div className={styles.gallery}>
             <PlaceholderImage
               id={7}
-              src="/images/drive-download-20261014T165810Z-1-001/Walk-Up.JPG"
-              alt="Walk-up window with cups, a La Marzocco machine, and syrup bottles"
+              src={content.galleryImage.src}
+              alt={content.galleryImage.alt}
+              objectPosition={content.galleryImage.objectPosition}
+              edit={content.galleryImage.edit}
               width={800}
               height={560}
             />
             <div className="prose-block" style={{ alignSelf: "center" }}>
-              <p>
-                Duis aute irure dolor in reprehenderit in voluptate velit esse
-                cillum dolore eu fugiat nulla pariatur.
-              </p>
+              <p>{content.galleryText}</p>
             </div>
           </div>
         </div>

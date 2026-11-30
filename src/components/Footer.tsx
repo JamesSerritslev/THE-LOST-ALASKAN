@@ -1,11 +1,19 @@
 import Link from "next/link";
-import { siteConfig } from "@/lib/site";
+import type { SiteChrome } from "@/sanity/lib/load";
 import { SocialIcon } from "./SocialIcon";
 import styles from "./Footer.module.css";
 
-export function Footer() {
+export function Footer({
+  name,
+  legalName,
+  tagline,
+  address,
+  directionsLabel,
+  followLabel,
+  nav,
+  social,
+}: SiteChrome) {
   const year = new Date().getFullYear();
-  const { address } = siteConfig;
   const destination = `${address.street}, ${address.city}, ${address.region} ${address.postalCode}`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
   const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(destination)}&z=16&output=embed`;
@@ -16,7 +24,7 @@ export function Footer() {
         <div>
           <iframe
             className={styles.map}
-            title="Map to The Lost Alaskan at 232 N Main St, Kaysville"
+            title={`Map to ${legalName} at ${address.street}, ${address.city}`}
             src={mapUrl}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -25,13 +33,13 @@ export function Footer() {
             {address.street}, {address.city}, {address.region} {address.postalCode}
           </p>
           <a className={`btn btn-primary ${styles.directions}`} href={directionsUrl} rel="noopener noreferrer">
-            Get directions
+            {directionsLabel}
           </a>
-          <p className={styles.brand}>{siteConfig.name}</p>
-          <p className={styles.tagline}>{siteConfig.tagline}</p>
-          <p className={styles.follow}>Follow us!</p>
+          <p className={styles.brand}>{name}</p>
+          <p className={styles.tagline}>{tagline}</p>
+          <p className={styles.follow}>{followLabel}</p>
           <nav className={styles.social} aria-label="Social media">
-            {siteConfig.social.map((item) => (
+            {social.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -45,7 +53,7 @@ export function Footer() {
         </div>
 
         <nav className={styles.links} aria-label="Footer">
-          {siteConfig.nav.map((item) => (
+          {nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
@@ -53,7 +61,7 @@ export function Footer() {
         </nav>
 
         <p className={styles.copy}>
-          © {year} {siteConfig.legalName}. All rights reserved.
+          © {year} {legalName}. All rights reserved.
         </p>
       </div>
     </footer>

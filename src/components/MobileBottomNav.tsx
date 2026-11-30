@@ -3,7 +3,7 @@
 import { Coffee, Info, Mail, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/lib/site";
+import type { SiteChrome } from "@/sanity/lib/load";
 
 const icons: Record<string, LucideIcon> = {
   "/about": Info,
@@ -13,9 +13,12 @@ const icons: Record<string, LucideIcon> = {
 
 const itemOrder = ["/about", "/product", "/contact"];
 
-export default function MobileBottomNav() {
+export default function MobileBottomNav({ nav }: SiteChrome) {
   const pathname = usePathname();
-  const items = itemOrder.map((href) => siteConfig.nav.find((item) => item.href === href)!);
+  const items = itemOrder.flatMap((href) => {
+    const item = nav.find((entry) => entry.href === href);
+    return item ? [item] : [];
+  });
 
   return (
     <nav

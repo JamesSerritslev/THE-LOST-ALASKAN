@@ -1,13 +1,20 @@
 "use client";
 
+import { createDataAttribute } from "next-sanity";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { siteConfig } from "@/lib/site";
+import type { SiteChrome } from "@/sanity/lib/load";
 import styles from "./Header.module.css";
 
-export default function Header() {
+export default function Header({
+  name,
+  orderUrl,
+  orderLabel,
+  logoSrc,
+  nav,
+}: SiteChrome) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,16 +101,21 @@ export default function Header() {
       <div className="mx-auto flex h-full w-full min-w-0 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="/"
-          aria-label={`${siteConfig.name} home`}
+          aria-label={`${name} home`}
           className={styles.brand}
         >
           <span
+            data-sanity={createDataAttribute({
+              id: "siteSettings",
+              type: "siteSettings",
+              path: "logo",
+            }).toString()}
             className={`relative block shrink-0 overflow-hidden rounded-md bg-[var(--color-cream)] transition-all duration-300 motion-reduce:transition-none ${
               scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-10 w-10 sm:h-14 sm:w-14"
             }`}
           >
             <Image
-              src="/apple-icon.png"
+              src={logoSrc}
               alt=""
               fill
               priority
@@ -112,17 +124,17 @@ export default function Header() {
             />
           </span>
           <span ref={nameRef} className={styles.brandName}>
-            {siteConfig.name}
+            {name}
           </span>
         </Link>
 
         <div className={styles.actions}>
           <a
-            href={siteConfig.orderUrl}
+            href={orderUrl}
             className={styles.contactCta}
             aria-label="Order online"
           >
-            <span className={styles.contactLabel}>Order online</span>
+            <span className={styles.contactLabel}>{orderLabel}</span>
           </a>
 
           <div ref={menuRef} className={`${styles.menuWrap} md:hidden`}>
@@ -145,7 +157,7 @@ export default function Header() {
               aria-label="Mobile menu"
               aria-hidden={!menuOpen}
             >
-              {siteConfig.nav.map((item) => {
+              {nav.map((item) => {
                 const active =
                   item.href === "/"
                     ? pathname === "/"
@@ -175,7 +187,7 @@ export default function Header() {
             }`}
             aria-label="Primary"
           >
-            {siteConfig.nav.map((item) => {
+            {nav.map((item) => {
                 const active =
                   item.href === "/"
                     ? pathname === "/"

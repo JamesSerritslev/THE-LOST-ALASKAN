@@ -6,14 +6,12 @@ import styles from "./MenuBoard.module.css";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
-const SRC = "/images/Screenshot%202026-10-14%20122141.png";
-const ALT = "The Lost Alaskan menu board.";
 
 function clampScale(value: number) {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
 }
 
-export function MenuBoard() {
+export function MenuBoard({ src, alt, edit }: { src: string; alt: string; edit?: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -95,7 +93,7 @@ export function MenuBoard() {
   }
 
   return (
-    <figure className={styles.board}>
+    <figure className={styles.board} data-sanity={edit}>
       <button
         type="button"
         className={styles.open}
@@ -105,8 +103,8 @@ export function MenuBoard() {
         aria-label="Open the drink menu"
       >
         <Image
-          src={SRC}
-          alt={ALT}
+          src={src}
+          alt={alt}
           width={596}
           height={892}
           priority
@@ -142,7 +140,7 @@ export function MenuBoard() {
           }}
         >
           <img
-            src={SRC}
+            src={src}
             alt=""
             width={596}
             height={892}

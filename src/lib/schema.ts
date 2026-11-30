@@ -8,45 +8,69 @@ export type JsonLdGraph = {
 export const orgId = () => `${siteConfig.url}/#organization`;
 export const websiteId = () => `${siteConfig.url}/#website`;
 
-function organizationNode(): Record<string, unknown> {
+export type BusinessDetails = {
+  name: string;
+  legalName: string;
+  description: string;
+  email: string;
+  phone: string;
+  address: {
+    street: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    country: string;
+  };
+  orderUrl: string;
+  sameAs: string[];
+};
+
+function organizationNode(business?: BusinessDetails): Record<string, unknown> {
+  const name = business?.name ?? siteConfig.name;
+  const legalName = business?.legalName ?? siteConfig.legalName;
+  const email = business?.email ?? siteConfig.email;
+  const phone = business?.phone ?? siteConfig.phone;
+  const address = business?.address ?? siteConfig.address;
+  const orderUrl = business?.orderUrl ?? siteConfig.orderUrl;
+  const sameAs = business?.sameAs ?? siteConfig.sameAs;
   const logoUrl = absoluteUrl(siteConfig.logoPath);
 
   return {
     "@type": ["Organization", "CafeOrCoffeeShop"],
     "@id": orgId(),
-    name: siteConfig.name,
-    legalName: siteConfig.legalName,
+    name,
+    legalName,
     url: siteConfig.url,
-    email: siteConfig.email,
-    telephone: siteConfig.phone,
+    email,
+    telephone: phone,
     servesCuisine: "Coffee",
     address: {
       "@type": "PostalAddress",
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country,
+      streetAddress: address.street,
+      addressLocality: address.city,
+      addressRegion: address.region,
+      postalCode: address.postalCode,
+      addressCountry: address.country,
     },
-    hasMenu: siteConfig.orderUrl,
+    hasMenu: orderUrl,
     logo: {
       "@type": "ImageObject",
       url: logoUrl,
     },
-    ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(siteConfig.foundingYear
       ? { foundingDate: String(siteConfig.foundingYear) }
       : {}),
   };
 }
 
-function websiteNode(): Record<string, unknown> {
+function websiteNode(business?: BusinessDetails): Record<string, unknown> {
   const node: Record<string, unknown> = {
     "@type": "WebSite",
     "@id": websiteId(),
     url: siteConfig.url,
-    name: siteConfig.name,
-    description: siteConfig.description,
+    name: business?.name ?? siteConfig.name,
+    description: business?.description ?? siteConfig.description,
     publisher: { "@id": orgId() },
     inLanguage: siteConfig.locale.replace("_", "-"),
   };
@@ -74,11 +98,12 @@ type PageSchemaInput = {
   description: string;
   /** Include BreadcrumbList for non-home pages. */
   breadcrumbs?: { name: string; path: string }[];
+  business?: BusinessDetails;
 };
 
 /** Sitewide Organization + WebSite graph nodes (shared @ids). */
-export function buildSiteGraph(): Record<string, unknown>[] {
-  return [organizationNode(), websiteNode()];
+export function buildSiteGraph(business?: BusinessDetails): Record<string, unknown>[] {
+  return [organizationNode(business), websiteNode(business)];
 }
 
 /** Per-page WebPage subtype + optional breadcrumbs, linked to WebSite/Organization. */
@@ -88,6 +113,7 @@ export function buildPageGraph({
   name,
   description,
   breadcrumbs,
+  business,
 }: PageSchemaInput): Record<string, unknown>[] {
   const pageUrl = absoluteUrl(path);
   const pageId = `${pageUrl}#webpage`;
@@ -103,7 +129,7 @@ export function buildPageGraph({
     inLanguage: siteConfig.locale.replace("_", "-"),
   };
 
-  const nodes: Record<string, unknown>[] = [...buildSiteGraph(), pageNode];
+  const nodes: Record<string, unknown>[] = [...buildSiteGraph(business), pageNode];
 
   if (breadcrumbs && breadcrumbs.length > 0) {
     nodes.push({

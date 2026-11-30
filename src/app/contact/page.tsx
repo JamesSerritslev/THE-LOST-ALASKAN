@@ -1,32 +1,34 @@
 import type { Metadata } from "next";
+import { stegaClean } from "next-sanity";
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { buildPageGraph, toJsonLd } from "@/lib/schema";
-import { buildMetadata, siteConfig } from "@/lib/site";
+import { buildMetadata } from "@/lib/site";
+import { getContactPage, getSiteChrome, toBusiness } from "@/sanity/lib/load";
 import styles from "../content.module.css";
 
-const description =
-  "It started in Alaska—where coffee isn’t cute, it’s necessary. For early mornings, long days, cold rain, open doors, and neighbors who don’t knock.";
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getContactPage();
+  return buildMetadata({
+    title: stegaClean(content.seoTitle),
+    description: stegaClean(content.seoDescription),
+    path: "/contact",
+  });
+}
 
-// Title target ≤ 60 chars (with "| BrandName" template); description 120–160 chars.
-export const metadata: Metadata = buildMetadata({
-  title: "Contact",
-  description,
-  path: "/contact",
-});
-
-export default function ContactPage() {
-  const { address, email, orderUrl, phone } = siteConfig;
-
+export default async function ContactPage() {
+  const [content, chrome] = await Promise.all([getContactPage(), getSiteChrome()]);
+  const { address, email, orderUrl, orderLabel, phone } = chrome;
   const jsonLd = toJsonLd(
     buildPageGraph({
       type: "ContactPage",
       path: "/contact",
-      name: `Contact | ${siteConfig.name}`,
-      description,
+      name: `${stegaClean(content.seoTitle)} | ${stegaClean(chrome.name)}`,
+      description: stegaClean(content.seoDescription),
+      business: toBusiness(chrome),
       breadcrumbs: [
-        { name: "Home", path: "/" },
-        { name: "Contact", path: "/contact" },
+        { name: stegaClean(chrome.nav[0]?.label ?? "Home"), path: "/" },
+        { name: stegaClean(content.seoTitle), path: "/contact" },
       ],
     }),
   );
@@ -36,12 +38,8 @@ export default function ContactPage() {
       <JsonLd data={jsonLd} />
       <header className={styles.pageHero}>
         <div className="container">
-          <p className="section-label">Contact</p>
-          <h1>Lorem ipsum</h1>
-          <p className="lead">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua.
-          </p>
+          <h1>{content.heading}</h1>
+          <p className="lead">{content.lead}</p>
         </div>
       </header>
 
@@ -49,17 +47,12 @@ export default function ContactPage() {
         <div className={`container ${styles.contactGrid}`}>
           <div>
             <h2 id="contact-intro-heading" className="display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.2rem)", margin: "0 0 1rem" }}>
-              Lorem ipsum
+              {content.sectionHeading}
             </h2>
             <div className="prose-block">
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
-                do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-              </p>
-              <p>
-                Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                laboris nisi ut aliquip ex ea commodo consequat.
-              </p>
+              {content.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
 
             <div style={{ marginTop: "1.75rem" }}>
@@ -74,13 +67,14 @@ export default function ContactPage() {
                 {address.region} {address.postalCode}
               </li>
               <li>
-                <strong>Phone:</strong> <a href="tel:+13853584851">{phone}</a>
+                <strong>Phone:</strong>{" "}
+                <a href={`tel:+1${stegaClean(phone).replace(/\D/g, "")}`}>{phone}</a>
               </li>
               <li>
-                <strong>Email:</strong> <a href={`mailto:${email}`}>{email}</a>
+                <strong>Email:</strong> <a href={`mailto:${stegaClean(email)}`}>{email}</a>
               </li>
               <li>
-                <strong>Order:</strong> <a href={orderUrl}>Order online</a>
+                <strong>Order:</strong> <a href={orderUrl}>{orderLabel}</a>
               </li>
             </ul>
           </aside>

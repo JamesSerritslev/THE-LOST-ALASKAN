@@ -16,6 +16,8 @@ type PlaceholderImageProps = {
   objectPosition?: string;
   /** Fade in when scrolled into view. Disable for the hero (default true). */
   fadeIn?: boolean;
+  /** Sanity Presentation overlay target. */
+  edit?: string;
 };
 
 /**
@@ -32,6 +34,7 @@ export function PlaceholderImage({
   src,
   objectPosition,
   fadeIn = true,
+  edit,
 }: PlaceholderImageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!fadeIn);
@@ -59,6 +62,7 @@ export function PlaceholderImage({
   return (
     <div
       ref={ref}
+      data-sanity={edit}
       className={`media-frame ${fadeIn ? "media-fade" : ""} ${visible ? "is-visible" : ""} ${className ?? ""}`}
     >
       <Image

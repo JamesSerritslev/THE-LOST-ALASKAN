@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import Header from "@/components/Header";
-import MobileBottomNav from "@/components/MobileBottomNav";
-import { PageTransition } from "@/components/PageTransition";
+import { draftMode } from "next/headers";
+import { PreviewTools } from "@/components/PreviewTools";
+import { SiteFrame } from "@/components/SiteFrame";
+import { getSiteChrome } from "@/sanity/lib/load";
+import { SanityLive } from "@/sanity/lib/live";
 import { buildMetadata, htmlLang, siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -80,24 +81,20 @@ export const metadata: Metadata = {
     : {}),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const chrome = await getSiteChrome();
+  const preview = (await draftMode()).isEnabled;
+
   return (
     <html lang={htmlLang()} className={`${display.variable} ${body.variable}`}>
       <body>
-        <div className="site-shell">
-          <Header />
-          <main className="site-main">
-            <div className="pt-24 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-              <PageTransition>{children}</PageTransition>
-            </div>
-          </main>
-          <Footer />
-          <MobileBottomNav />
-        </div>
+        <SiteFrame chrome={chrome}>{children}</SiteFrame>
+        <SanityLive />
+        {preview ? <PreviewTools /> : null}
       </body>
     </html>
   );
