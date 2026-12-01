@@ -37,6 +37,7 @@ export default defineConfig({
     structureTool({structure}),
     presentationTool({
       resolve,
+      allowOrigins: ["http://localhost:*", "https://*.vercel.app"],
       previewUrl: {
         initial: "/",
         previewMode: {
