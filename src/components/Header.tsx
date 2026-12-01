@@ -182,9 +182,7 @@ export default function Header({
           </div>
 
           <nav
-            className={`hidden font-medium text-[var(--color-cream)] md:flex md:items-center md:gap-6 ${
-              scrolled ? "md:text-xs uppercase tracking-[0.14em]" : "md:text-sm"
-            }`}
+            className="hidden font-medium text-[var(--color-cream)] uppercase tracking-[0.14em] md:flex md:items-center md:gap-6 md:text-xs"
             aria-label="Primary"
           >
             {nav.map((item) => {

@@ -45,15 +45,9 @@ export default async function HomePage() {
         orderUrl={chrome.orderUrl}
       />
 
-      <section className="section" aria-label="App Links" style={{ paddingBottom: 0 }}>
-        <div className="container">
-          <AppLinks
-            heading={content.appHeading}
-            appStoreUrl={chrome.appStoreUrl}
-            playStoreUrl={chrome.playStoreUrl}
-          />
-        </div>
-      </section>
+      <div className="container">
+        <AppLinks appStoreUrl={chrome.appStoreUrl} playStoreUrl={chrome.playStoreUrl} />
+      </div>
 
       <section className="section" aria-labelledby="home-intro-heading">
         <div className={`container ${styles.split}`}>

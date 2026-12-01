@@ -41,11 +41,7 @@ export default async function ProductPage() {
         <div className="container">
           <h1>{content.heading}</h1>
           <p className="lead">{content.lead}</p>
-          <AppLinks
-            heading={content.appHeading}
-            appStoreUrl={chrome.appStoreUrl}
-            playStoreUrl={chrome.playStoreUrl}
-          />
+          <AppLinks appStoreUrl={chrome.appStoreUrl} playStoreUrl={chrome.playStoreUrl} />
           <MenuBoard src={content.menuImage.src} alt={content.menuImage.alt} edit={content.menuImage.edit} />
         </div>
       </header>
